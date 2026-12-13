@@ -408,7 +408,9 @@
     .quiz-stage{
       position:relative;
       width: min(var(--gameW), calc(100vw - 32px));
-      height:min(var(--gameH), calc(100vh - 32px));
+      box-sizing:border-box;
+      height:calc(100vh - 32px);
+      height:calc(100dvh - 32px);
       margin: 0 auto;
 
       background:
