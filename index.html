@@ -1432,6 +1432,16 @@ font-size: var(--reviewWordMaxPx);
   min-height:22px;
   transform:translateY(2px);
 }
+#flashBack.honorifics .flashMain{
+  display:grid;
+  grid-template-columns: minmax(0, 3fr) minmax(8em, 2fr);
+  font-size:clamp(14px, 4vw, 17px);
+  gap:8px;
+  text-align:left;
+}
+#flashBack.honorifics .flashWord{
+  font-size:inherit;
+}
 #flashBack .flashMeaning{
   font-weight:950;
   font-size:17px;
@@ -6294,6 +6304,8 @@ function flashPrev(withAnim=true){ flashGo(-1, withAnim); }
 async function openFlashCards(grade, lesson, stage){
   if (!flashBack) return;
 
+  const isHonorifics = Number(grade) === 3 && normLesson(lesson) === "7" && stage === "pre1";
+  flashBack.classList.toggle("honorifics", isHonorifics);
   flashPager.textContent = "--/--";
   flashBack.style.display = "flex";
 requestAnimationFrame(fitFlashModalWidth);
@@ -6309,7 +6321,8 @@ requestAnimationFrame(fitFlashModalWidth);
     if (Array.isArray(obj)){
       for (const v of obj){
         if (!v || typeof v !== "object") continue;
-        const word = String(v.word ?? "").trim();
+        const prompt = String(v.word ?? "").trim();
+        const word = isHonorifics ? prompt.replace(/（[^（）]*）$/, "") : prompt;
         const meaningRaw = String(v.meaning ?? "").trim();
         const parsedMeaning = splitTextAndFurigana(meaningRaw);
         const meaning = parsedMeaning.text;
@@ -6600,6 +6613,12 @@ function fitFlashModalWidth(){
 
   const modal = flashBack.querySelector(".flashModal");
   if (!modal) return;
+
+  // Ⅲ 7-1 はページをめくっても中国語の開始位置を固定する。
+  if (flashBack.classList.contains("honorifics")){
+    modal.style.width = "min(88vw, 380px)";
+    return;
+  }
 
   // 測定のため一旦auto
   modal.style.width = "auto";
